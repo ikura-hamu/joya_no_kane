@@ -43,14 +43,13 @@ func (u *uuidJumbo) ensureGenerated() (full string, hex string) {
 func (u *uuidJumbo) postRegulation(w io.Writer, startTime time.Time) func() {
 	return func() {
 		msg := fmt.Sprintf(
-			"# %d 年末UUIDジャンボ\n\n"+
-				"参加者は好きな UUID v4 を1つ選んでください！\n"+
+			"# %d 年末 UUID ジャンボ\n\n"+
+				"参加者は好きな UUID v4 を1つ生成して、 %s までにこのチャンネルに投稿してください。\n"+
 				"%s から UUID v4 を1つ生成し、1分ごとにハイフンを除いた1文字（全%d文字）ずつ公開します。\n"+
-				"全%d文字の公開後、UUID 全体を公開します。\n"+
-				"すべて一致した人が当たりです！\n",
+				"UUID が一致した人が一等、賞金として 5000 兆円を得ます！他の賞や前後賞はありません。\n",
 			startTime.Year(),
 			startTime.Format("15:04"),
-			UUID_HEX_LEN,
+			startTime.Format("15:04"),
 			UUID_HEX_LEN,
 		)
 		if _, err := w.Write([]byte(msg)); err != nil {
