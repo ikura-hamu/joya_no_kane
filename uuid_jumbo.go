@@ -1,13 +1,13 @@
 package main
 
 import (
-	crand "crypto/rand"
 	"fmt"
 	"io"
 	"log"
 	"strings"
 	"sync"
 	"time"
+	"uuid"
 
 	"github.com/robfig/cron/v3"
 )
@@ -28,19 +28,16 @@ func newUUIDJumbo() *uuidJumbo {
 	return &uuidJumbo{}
 }
 
-func (u *uuidJumbo) ensureGenerated() (full string, hex string, err error) {
+func (u *uuidJumbo) ensureGenerated() (full string, hex string) {
 	u.mu.Lock()
 	defer u.mu.Unlock()
 
 	if u.full == "" {
-		id, err := generateUUIDv4()
-		if err != nil {
-			return "", "", err
-		}
+		id := uuid.NewV4().String()
 		u.full = id
 		u.hex = strings.ReplaceAll(id, "-", "")
 	}
-	return u.full, u.hex, nil
+	return u.full, u.hex
 }
 
 func (u *uuidJumbo) postRegulation(w io.Writer, startTime time.Time) func() {
@@ -64,11 +61,7 @@ func (u *uuidJumbo) postRegulation(w io.Writer, startTime time.Time) func() {
 
 func (u *uuidJumbo) postChar(w io.Writer, index int) func() {
 	return func() {
-		full, hex, err := u.ensureGenerated()
-		if err != nil {
-			log.Printf("failed to generate uuid: %v", err)
-			return
-		}
+		full, hex := u.ensureGenerated()
 
 		msg := fmt.Sprintf("%d文字目: `%c`\n", index+1, hex[index])
 		if _, err := w.Write([]byte(msg)); err != nil {
@@ -105,15 +98,4 @@ func registerUUIDJumbo(c *cron.Cron, w io.Writer, lastBellTime time.Time) error 
 	}
 
 	return nil
-}
-
-func generateUUIDv4() (string, error) {
-	var b [16]byte
-	if _, err := crand.Read(b[:]); err != nil {
-		return "", err
-	}
-	b[6] = (b[6] & 0x0f) | 0x40 // version 4
-	b[8] = (b[8] & 0x3f) | 0x80 // variant RFC 4122
-	return fmt.Sprintf("%08x-%04x-%04x-%04x-%012x",
-		b[0:4], b[4:6], b[6:8], b[8:10], b[10:16]), nil
 }
