@@ -43,7 +43,8 @@ func main() {
 		log.Println("No TARGET specified, writing to stdout")
 	}
 
-	cronTime := parseLastBellTime(os.Getenv("LAST_BELL_TIME"))
+	lastBellTime := parseLastBellTime(os.Getenv("LAST_BELL_TIME"))
+	cronTime := lastBellTime
 	for i := BELL_TIMERS; i > 0; i-- {
 		// 01/02 03:04:05PM '06 -0700
 		t := cronTime.Format("04 15 02 01 *")
@@ -62,6 +63,10 @@ func main() {
 		}
 	})
 	if err != nil {
+		panic(err)
+	}
+
+	if err := registerUUIDJumbo(c, w, lastBellTime); err != nil {
 		panic(err)
 	}
 
